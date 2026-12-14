@@ -7,6 +7,7 @@ use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestFactoryInterface;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\StreamInterface;
 use Xabbuh\XApi\Common\Exception\AccessDeniedException;
 use Xabbuh\XApi\Common\Exception\ConflictException;
 use Xabbuh\XApi\Common\Exception\NotFoundException;
@@ -41,14 +42,14 @@ class HandlerSpec extends ObjectBehavior
     function it_returns_post_request_created_by_the_http_client(
         RequestFactoryInterface $requestFactory,
         RequestInterface $request,
-        \Psr\Http\Message\StreamInterface $stream
+        StreamInterface $stream
     ) {
         $requestFactory->createRequest('POST', 'http://example.com/xapi/statements')->willReturn($request);
         $request->withHeader('X-Experience-API-Version', '1.0.1')->willReturn($request);
         $request->withHeader('Content-Type', 'application/json')->willReturn($request);
         $request->getBody()->willReturn($stream);
-        $stream->write('body')->willReturn($stream);
-        $stream->rewind()->willReturn($stream);
+        $stream->write('body')->willReturn(4);
+        $stream->rewind()->shouldBeCalled();
         $request->withBody($stream)->willReturn($request);
 
         $this->createRequest('post', '/statements', array(), 'body')->shouldReturn($request);
@@ -58,14 +59,14 @@ class HandlerSpec extends ObjectBehavior
     function it_returns_put_request_created_by_the_http_client(
         RequestFactoryInterface $requestFactory,
         RequestInterface $request,
-        \Psr\Http\Message\StreamInterface $stream
+        StreamInterface $stream
     ) {
         $requestFactory->createRequest('PUT', 'http://example.com/xapi/statements')->willReturn($request);
         $request->withHeader('X-Experience-API-Version', '1.0.1')->willReturn($request);
         $request->withHeader('Content-Type', 'application/json')->willReturn($request);
         $request->getBody()->willReturn($stream);
-        $stream->write('body')->willReturn($stream);
-        $stream->rewind()->willReturn($stream);
+        $stream->write('body')->willReturn(4);
+        $stream->rewind()->shouldBeCalled();
         $request->withBody($stream)->willReturn($request);
 
         $this->createRequest('put', '/statements', array(), 'body')->shouldReturn($request);
@@ -89,11 +90,13 @@ class HandlerSpec extends ObjectBehavior
     function it_throws_an_access_denied_exception_when_a_401_status_code_is_returned(
         ClientInterface $client,
         RequestInterface $request,
-        ResponseInterface $response
+        ResponseInterface $response,
+        StreamInterface $body
     ) {
         $client->sendRequest($request)->willReturn($response);
         $response->getStatusCode()->willReturn(401);
-        $response->getBody()->willReturn('body');
+        $body->__toString()->willReturn('body');
+        $response->getBody()->willReturn($body);
 
         $this->shouldThrow(AccessDeniedException::class)->during('executeRequest', array($request, array(200)));
     }
@@ -101,11 +104,13 @@ class HandlerSpec extends ObjectBehavior
     function it_throws_an_access_denied_exception_when_a_403_status_code_is_returned(
         ClientInterface $client,
         RequestInterface $request,
-        ResponseInterface $response
+        ResponseInterface $response,
+        StreamInterface $body
     ) {
         $client->sendRequest($request)->willReturn($response);
         $response->getStatusCode()->willReturn(403);
-        $response->getBody()->willReturn('body');
+        $body->__toString()->willReturn('body');
+        $response->getBody()->willReturn($body);
 
         $this->shouldThrow(AccessDeniedException::class)->during('executeRequest', array($request, array(200)));
     }
@@ -113,11 +118,13 @@ class HandlerSpec extends ObjectBehavior
     function it_throws_a_not_found_exception_when_a_404_status_code_is_returned(
         ClientInterface $client,
         RequestInterface $request,
-        ResponseInterface $response
+        ResponseInterface $response,
+        StreamInterface $body
     ) {
         $client->sendRequest($request)->willReturn($response);
         $response->getStatusCode()->willReturn(404);
-        $response->getBody()->willReturn('body');
+        $body->__toString()->willReturn('body');
+        $response->getBody()->willReturn($body);
 
         $this->shouldThrow(NotFoundException::class)->during('executeRequest', array($request, array(200)));
     }
@@ -125,11 +132,13 @@ class HandlerSpec extends ObjectBehavior
     function it_throws_a_conflict_exception_when_a_409_status_code_is_returned(
         ClientInterface $client,
         RequestInterface $request,
-        ResponseInterface $response
+        ResponseInterface $response,
+        StreamInterface $body
     ) {
         $client->sendRequest($request)->willReturn($response);
         $response->getStatusCode()->willReturn(409);
-        $response->getBody()->willReturn('body');
+        $body->__toString()->willReturn('body');
+        $response->getBody()->willReturn($body);
 
         $this->shouldThrow(ConflictException::class)->during('executeRequest', array($request, array(200)));
     }
@@ -137,11 +146,13 @@ class HandlerSpec extends ObjectBehavior
     function it_throws_an_xapi_exception_when_an_unexpected_status_code_is_returned(
         ClientInterface $client,
         RequestInterface $request,
-        ResponseInterface $response
+        ResponseInterface $response,
+        StreamInterface $body
     ) {
         $client->sendRequest($request)->willReturn($response);
         $response->getStatusCode()->willReturn(204);
-        $response->getBody()->willReturn('body');
+        $body->__toString()->willReturn('body');
+        $response->getBody()->willReturn($body);
 
         $this->shouldThrow(XApiException::class)->during('executeRequest', array($request, array(200)));
     }
@@ -149,11 +160,13 @@ class HandlerSpec extends ObjectBehavior
     function it_returns_the_response_on_success(
         ClientInterface $client,
         RequestInterface $request,
-        ResponseInterface $response
+        ResponseInterface $response,
+        StreamInterface $body
     ) {
         $client->sendRequest($request)->willReturn($response);
         $response->getStatusCode()->willReturn(200);
-        $response->getBody()->willReturn('body');
+        $body->__toString()->willReturn('body');
+        $response->getBody()->willReturn($body);
 
         $this->executeRequest($request, array(200))->shouldReturn($response);
     }
