@@ -125,7 +125,7 @@ final class StatementsApiClient implements StatementsApiClientInterface
     /**
      * {@inheritDoc}
      */
-    public function getStatements(StatementsFilter $filter = null, $attachments = true)
+    public function getStatements(?StatementsFilter $filter = null, $attachments = true)
     {
         $urlParameters = array();
 

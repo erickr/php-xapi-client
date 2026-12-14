@@ -25,12 +25,12 @@
         "psr/http-factory": "^1.0 || ^2.0"
     },
     "require-dev": {
-        "phpspec/phpspec": "^6.0 || ^7.0",
+        "phpspec/phpspec": "^7.0 || ^8.0",
         "php-http/mock-client": "^1.2",
         "php-xapi/test-fixtures": "^2.0",
         "symfony/phpunit-bridge": "^5.2"
     },
-    "minimum-stability": "dev",
+    "minimum-stability": "stable",
     "suggest": {
         "php-http/discovery": "For automatic discovery of HTTP clients and request factories",
         "xabbuh/oauth1-authentication": "For OAuth1 authentication support"
