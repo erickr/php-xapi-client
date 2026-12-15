@@ -6,11 +6,12 @@ on:
 
 jobs:
   tests:
-    name: 'Tests'
+    name: 'Tests (PHP ${{ matrix.php-version }})'
 
     runs-on: 'ubuntu-latest'
 
     strategy:
+      fail-fast: false
       matrix:
         php-version:
           - '8.0'
@@ -18,10 +19,11 @@ jobs:
           - '8.2'
           - '8.3'
           - '8.4'
+          - '8.5'
 
     steps:
       - name: 'Check out'
-        uses: 'actions/checkout@v2'
+        uses: 'actions/checkout@v4'
 
       - name: 'Set up PHP'
         uses: 'shivammathur/setup-php@v2'
@@ -31,17 +33,25 @@ jobs:
 
       - name: 'Get Composer cache directory'
         id: 'composer-cache'
-        run: 'echo "::set-output name=cache-dir::$(composer config cache-files-dir)"'
+        run: 'echo "cache-dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"'
 
       - name: 'Cache dependencies'
         uses: 'actions/cache@v4'
         with:
           path: '${{ steps.composer-cache.outputs.cache-dir }}'
-          key: "php-${{ matrix.php-version }}-composer-locked-${{ hashFiles('composer.lock') }}"
-          restore-keys: 'php-${{ matrix.php-version }}-composer-locked-'
+          key: "php-${{ matrix.php-version }}-composer-${{ hashFiles('composer.json') }}"
+          restore-keys: 'php-${{ matrix.php-version }}-composer-'
 
       - name: 'Install dependencies'
-        run: 'composer update --no-progress $COMPOSER_OPTIONS'
+        run: 'composer update --no-progress'
+
+      - name: 'Lint PHP files'
+        run: |
+          output=$(find src tests -type f -name "*.php" -print0 | xargs -0 -n1 php -d error_reporting=-1 -d display_errors=1 -d log_errors=0 -l | grep -v "^No syntax errors" | grep . || true)
+          if [ -n "$output" ]; then echo "$output"; exit 1; fi
 
       - name: 'Run PhpSpec'
         run: 'vendor/bin/phpspec run'
+
+      - name: 'Run PHPUnit'
+        run: 'vendor/bin/phpunit'

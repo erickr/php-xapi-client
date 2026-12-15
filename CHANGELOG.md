@@ -1,6 +1,17 @@
 CHANGELOG
 =========
 
+1.3.0
+-----
+
+* added support for PHP 8.4 and 8.5 (explicitly nullable parameters, no dynamic
+  properties)
+* allow `4.x` releases of the `php-xapi/symfony-serializer` package which adds
+  support for Symfony 7
+* dropped support for PHP < 8.0
+* fixed assigning raw attachment contents when the headers of a multipart response
+  contain whitespace after the colon
+
 0.7.0
 -----
 

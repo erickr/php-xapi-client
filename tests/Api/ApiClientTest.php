@@ -14,6 +14,7 @@ namespace Xabbuh\XApi\Client\Tests\Api;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\StreamInterface;
 use Symfony\Component\Serializer\SerializerInterface;
 use Xabbuh\XApi\Client\Request\HandlerInterface;
 use Xabbuh\XApi\Common\Exception\NotFoundException;
@@ -97,7 +98,7 @@ abstract class ApiClientTest extends TestCase
         $response = $this->getMockBuilder(ResponseInterface::class)->getMock();
         $response->expects($this->any())->method('getStatusCode')->willReturn($statusCode);
         $response->expects($this->any())->method('getHeader')->with('Content-Type')->willReturn(array('application/json'));
-        $response->expects($this->any())->method('getBody')->willReturn($rawResponse);
+        $response->expects($this->any())->method('getBody')->willReturn($this->createStream($rawResponse));
         $request = $this->validateRequest($method, $uri, $urlParameters);
 
         if (404 === $statusCode) {
@@ -132,7 +133,7 @@ abstract class ApiClientTest extends TestCase
         $rawRequest = 'the-request-body';
         $response = $this->getMockBuilder(ResponseInterface::class)->getMock();
         $response->expects($this->any())->method('getStatusCode')->willReturn($statusCode);
-        $response->expects($this->any())->method('getBody')->willReturn($rawResponse);
+        $response->expects($this->any())->method('getBody')->willReturn($this->createStream($rawResponse));
         $request = $this->validateRequest($method, $uri, $urlParameters, $rawRequest);
         $this
             ->requestHandler
@@ -142,5 +143,13 @@ abstract class ApiClientTest extends TestCase
             ->willReturn($response);
         $serializerMap[] = array('data' => $object, 'result' => $rawRequest);
         $this->validateSerializer($serializerMap);
+    }
+
+    private function createStream($content): StreamInterface
+    {
+        $stream = $this->createMock(StreamInterface::class);
+        $stream->method('__toString')->willReturn((string) $content);
+
+        return $stream;
     }
 }
