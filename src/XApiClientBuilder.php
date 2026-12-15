@@ -57,7 +57,7 @@ final class XApiClientBuilder implements XApiClientBuilderInterface
     private $accessToken;
     private $tokenSecret;
 
-    public function __construct(SerializerFactoryInterface $serializerFactory = null)
+    public function __construct(?SerializerFactoryInterface $serializerFactory = null)
     {
         $this->serializerFactory = $serializerFactory ?: new SerializerFactory();
     }

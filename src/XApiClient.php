@@ -27,9 +27,19 @@ use Xabbuh\XApi\Serializer\SerializerRegistryInterface;
 final class XApiClient implements XApiClientInterface
 {
     /**
+     * @var HandlerInterface
+     */
+    private $requestHandler;
+
+    /**
      * @var SerializerRegistryInterface
      */
     private $serializerRegistry;
+
+    /**
+     * @var string
+     */
+    private $version;
 
     /**
      * @param HandlerInterface            $requestHandler     The HTTP request handler

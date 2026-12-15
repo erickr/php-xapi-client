@@ -125,7 +125,7 @@ final class StatementsApiClient implements StatementsApiClientInterface
     /**
      * {@inheritDoc}
      */
-    public function getStatements(StatementsFilter $filter = null, $attachments = true)
+    public function getStatements(?StatementsFilter $filter = null, $attachments = true)
     {
         $urlParameters = array();
 
@@ -300,7 +300,7 @@ final class StatementsApiClient implements StatementsApiClientInterface
                 $currentPart['content'] .= $line;
             } elseif (!$isBoundaryLine && $isHeaderLine) {
                 list($name, $value) = explode(':', $line, 2);
-                $currentPart['headers'][$name][] = $value;
+                $currentPart['headers'][$name][] = trim($value);
             }
         }
 

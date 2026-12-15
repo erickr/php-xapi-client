@@ -105,7 +105,7 @@ interface StatementsApiClientInterface
      *
      * @throws XApiException in case of any problems related to the xAPI
      */
-    public function getStatements(StatementsFilter $filter = null, $attachments = true);
+    public function getStatements(?StatementsFilter $filter = null, $attachments = true);
 
     /**
      * Returns the next {@link Statement Statements} for a limited Statement

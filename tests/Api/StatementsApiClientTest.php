@@ -111,7 +111,7 @@ class StatementsApiClientTest extends ApiClientTest
             'post',
             'statements',
             array(),
-            '200',
+            200,
             '["'.$statementId1.'","'.$statementId2.'"]',
             array($this->createStatement(), $this->createStatement())
         );
